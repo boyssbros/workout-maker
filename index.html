@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Workout Planner</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Orbitron', sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: #e2e8f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.container {
+  background: rgba(15,23,42,0.9);
+  padding: 25px;
+  border-radius: 15px;
+  width: 380px;
+  box-shadow: 0 0 30px #00f0ff;
+}
+
+h1 {
+  text-align: center;
+  color: #00f0ff;
+  margin-bottom: 20px;
+}
+
+label {
+  margin-top: 10px;
+  display: block;
+  font-size: 13px;
+}
+
+input, select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 8px;
+  border: none;
+  background: #020617;
+  color: white;
+  box-shadow: 0 0 8px #00f0ff;
+}
+
+button {
+  margin-top: 15px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #00f0ff;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 0 15px #00f0ff;
+}
+
+button:hover {
+  background: #00c3cc;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 15px;
+  display: none;
+  color: #00f0ff;
+}
+
+.result {
+  margin-top: 20px;
+  display: none;
+}
+
+.card {
+  background: #020617;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+  box-shadow: 0 0 15px #00f0ff;
+  transition: 0.3s;
+}
+
+.card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 0 25px #00f0ff;
+}
+
+.day {
+  margin-bottom: 10px;
+  border-bottom: 1px solid #00f0ff;
+  padding-bottom: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1> Workout Planner </h1>
+
+  <label>Tinggi Badan (cm)</label>
+  <input type="number" id="height">
+
+  <label>Berat Badan (kg)</label>
+  <input type="number" id="weight">
+
+  <label>Goal</label>
+  <select id="goal">
+    <option>Bulking</option>
+    <option>Cutting</option>
+    <option>Maintain</option>
+  </select>
+
+  <label>Level Latihan</label>
+  <select id="level">
+    <option>Pemula</option>
+    <option>Menengah</option>
+    <option>Advanced</option>
+  </select>
+
+  <label>Berapa Hari Latihan Seminggu</label>
+  <select id="days">
+    <option value="3">3 Hari</option>
+    <option value="4">4 Hari</option>
+    <option value="5">5 Hari</option>
+  </select>
+
+  <button onclick="generatePlan()">Generate Plan</button>
+
+  <div class="loading" id="loading">sedang membuat program sabar bro...</div>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+function generatePlan() {
+  let result = document.getElementById("result");
+  let loading = document.getElementById("loading");
+
+  result.style.display = "none";
+  loading.style.display = "block";
+
+  setTimeout(() => {
+
+    let h = document.getElementById("height").value / 100;
+    let w = document.getElementById("weight").value;
+    let goal = document.getElementById("goal").value;
+    let level = document.getElementById("level").value;
+    let days = parseInt(document.getElementById("days").value);
+
+    if (!h || !w) {
+      loading.style.display = "none";
+      result.style.display = "block";
+      result.innerHTML = "<div class='card'>Isi tinggi & berat badan lu dulu bro.</div>";
+      return;
+    }
+
+    let bmi = (w / (h * h)).toFixed(1);
+    let category = bmi < 18.5 ? "Kurus" : bmi < 25 ? "Normal" : "Overweight";
+
+    let plan = [];
+
+    if (level === "Pemula") {
+      plan = [
+        "Push Up 10x, Squat 15x, Plank 30 detik",
+        "Jalan cepat / jogging 20 menit",
+        "Pull Up / Lat Pulldown, Lunges, Sit Up"
+      ];
+    } else if (level === "Menengah") {
+      plan = [
+        "Bench Press, Push Up, Tricep Dip",
+        "Pull Up, Barbell Row, Bicep Curl",
+        "Squat, Leg Press, Calf Raise",
+        "Shoulder Press, Lateral Raise, Plank"
+      ];
+    } else {
+      plan = [
+        "Bench Press, Shoulder Press, Triceps",
+        "Deadlift, Pull Up, Biceps",
+        "Heavy Squat, Leg Curl",
+        "Upper Body Heavy",
+        "Lower Body Strength"
+      ];
+    }
+
+    let htmlDays = "";
+    for (let i = 0; i < days; i++) {
+      htmlDays += `
+        <div class="day">
+          <b>Day ${i+1}:</b> ${plan[i % plan.length]}
+        </div>
+      `;
+    }
+
+    let explanation = "";
+    let food = "";
+
+    if (goal === "Bulking") {
+      explanation = "Kamu perlu makan lebih banyak dari biasanya agar tubuh bisa membangun otot. Fokus ke latihan beban dan protein tinggi.";
+      food = "Contoh: nasi + ayam + telur + susu. Makan 3-4x sehari.";
+    } else if (goal === "Cutting") {
+      explanation = "Kamu perlu mengurangi kalori agar lemak turun. Tambahkan cardio dan tetap latihan beban.";
+      food = "Contoh: nasi sedikit, ayam rebus, sayur, hindari gorengan.";
+    } else {
+      explanation = "Fokus menjaga bentuk tubuh. Latihan rutin dan makan seimbang.";
+      food = "Makan normal, jaga protein dan jangan berlebihan.";
+    }
+
+    loading.style.display = "none";
+    result.style.display = "block";
+
+    result.innerHTML = `
+      <div class="card">
+        <b>BMI:</b> ${bmi} (${category})<br><br>
+        🎯 Goal: ${goal}
+      </div>
+
+      <div class="card">
+        <b>Workout Plan:</b><br>
+        ${htmlDays}
+      </div>
+
+      <div class="card">
+        <b>Penjelasan:</b><br>
+        ${explanation}
+      </div>
+
+      <div class="card">
+        <b>Rekomendasi Makan:</b><br>
+        ${food}
+      </div>
+
+      <div class="card">
+        💡 Jika dilakukan rutin, perubahan biasanya mulai terasa dalam 4–8 minggu tergantung konsistensi.
+      </div>
+    `;
+
+  }, 1200);
+}
+</script>
+
+</body>
+</html>
